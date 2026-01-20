@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETALOS | L'Art du Costume Africain</title>
+    <style>
+        /* --- VARIABLES & RESET --- */
+        :root {
+            --primary: #7c2d12; /* Terre cuite foncée */
+            --secondary: #d97706; /* Ambre/Ocre */
+            --dark: #1c1917; 
+            --light: #fffaf5; /* Blanc cassé chaud */
+            --accent: #450a0a; /* Bordeaux profond */
+            --font-main: 'Segoe UI', system-ui, sans-serif;
+            --font-serif: 'Playfair Display', serif;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: url("https://www.transparenttextures.com/patterns/natural-paper.png");
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 250, 245, 0.9);
+            backdrop-filter: blur(15px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(124, 45, 18, 0.1);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: var(--secondary);
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 50%;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.3)), 
+                        url('https://images.unsplash.com/photo-1593032465106-47fd0fc34ca9?auto=format&fit=crop&q=80&w=1600') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            padding: 0 1rem;
+            border-bottom: 8px solid var(--primary);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 700px;
+            margin-bottom: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .btn {
+            padding: 1.2rem 3rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 10px 20px rgba(124, 45, 18, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        /* --- FILTRES --- */
+        .filters {
+            padding: 5rem 5% 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.8rem 2rem;
+            border: 1px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- GRILLE PRODUITS --- */
+        .shop {
+            padding: 2rem 5% 6rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 3rem;
+        }
+
+        .product-card {
+            background: white;
+            position: relative;
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateY(30px);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .product-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .product-info {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .product-title {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            font-family: serif;
+        }
+
+        .product-price {
+            font-weight: 300;
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--dark);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        /* --- AI PROMPT STUDIO --- */
+        .ai-studio {
+            padding: 8rem 5%;
+            background: var(--dark);
+            color: white;
+            text-align: center;
+        }
+
+        .ai-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 4rem;
+            border: 1px solid rgba(217, 119, 6, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-studio h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .ai-studio p {
+            margin-bottom: 3rem;
+            color: #aaa;
+        }
+
+        .prompt-box {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .prompt-input {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            color: white;
+            font-size: 1.1rem;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            transition: var(--transition);
+            border-radius: 4px;
+        }
+
+        .prompt-input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(217, 119, 6, 0.2);
+        }
+
+        .generate-btn {
+            background: var(--secondary);
+            color: var(--dark);
+            padding: 1.2rem 3rem;
+            border: none;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .generate-btn:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+
+        .ai-visualizer {
+            margin-top: 3rem;
+            display: none;
+            animation: fadeIn 1s ease;
+        }
+
+        .sketch-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .sketch-card {
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-left: 3px solid var(--secondary);
+            text-align: left;
+        }
+
+        .sketch-card h4 {
+            color: var(--secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #000;
+            color: #666;
+            padding: 4rem 5%;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--secondary);
+            color: var(--dark);
+            padding: 1.2rem 2.5rem;
+            font-weight: 700;
+            display: none;
+            z-index: 2000;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">ETALOS</div>
+        <ul class="nav-links">
+            <li><a href="#">Héritage</a></li>
+            <li><a href="#shop">Collection</a></li>
+            <li><a href="#ai-studio">Atelier Virtuel</a></li>
+        </ul>
+        <div class="cart-icon" id="cart-btn">
+            💼 <span id="cart-count">0</span>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>L'Elegance Africaine</h1>
+        <p>Quand le traditionnel rencontre la coupe contemporaine. L'excellence signée ETALOS.</p>
+        <button class="btn btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
+            Explorer la Collection
+        </button>
+    </section>
+
+    <section class="filters" id="filters">
+        <button class="filter-btn active" data-filter="tous">Tout Voir</button>
+        <button class="filter-btn" data-filter="ensemble complet">Ensemble complet</button>
+        <button class="filter-btn" data-filter="veste">veste</button>
+    </section>
+
+    <section class="shop" id="shop">
+        <!-- Produits injectés par JS -->
+    </section>
+
+    <section class="ai-studio" id="ai-studio">
+        <div class="ai-container">
+            <h2>Concevez votre Chef-d'œuvre</h2>
+            <p>Décrivez vos envies (couleur, tissu, événement) et notre IA atelier esquissera votre futur costume.</p>
+            
+            <div class="prompt-box">
+                <textarea class="prompt-input" id="ai-prompt" rows="3" placeholder="Ex: Un costume trois pièces en Kenté ocre et bordeaux pour un mariage royal..."></textarea>
+            </div>
+            
+            <button class="generate-btn" id="generate-btn">Générer le Concept</button>
+
+            <div class="ai-visualizer" id="ai-visualizer">
+                <div class="sketch-grid">
+                    <div class="sketch-card">
+                        <h4>Coupe Analyse</h4>
+                        <p id="res-coupe">Ajustée Italienne</p>
+                    </div>
+                    <div class="sketch-card">
+                        <h4>Tissage Suggéré</h4>
+                        <p id="res-tissu">Kenté Premium 12 fils</p>
+                    </div>
+                    <div class="sketch-card">
+                        <h4>Palette Maître</h4>
+                        <p id="res-color">Ocre, Bordeaux, Or</p>
+                    </div>
+                </div>
+                <p style="margin-top: 2rem; color: var(--secondary); font-style: italic;">
+                    "Ce concept reflète l'élégance de votre vision. Nos maîtres tailleurs peuvent lui donner vie."
+                </p>
+                <button class="btn btn-primary" style="margin-top: 1.5rem; padding: 0.8rem 2rem;">Prendre RDV Atelier</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <span class="footer-logo">ETALOS</span>
+        <p>&copy; 2026 ETALOS - Haute Couture Africaine. Excellence et Tradition.</p>
+    </footer>
+
+    <div id="notification">Article sélectionné</div>
+
+    <script>
+        const products = [
+            { id: 1, name: "boubou", category: "ensemble complet", price: "45 000 FCFA", img: "image/en.jpg" },
+            { id: 2, name: "Agbada", category: "ensemble complet", price: "30 000FCFA", img: "image/ené.jpg" },
+            { id: 3, name: "Dashiki", category: "veste", price: "17 000 FCFA", img: "image/image3.jpg" },
+            { id: 5, name: "Kente", category: "veste", price: "15 000 FCFA", img: "image/image4.jpg" }
+        ];
+
+        function displayProducts(filter = 'tous') {
+            const shopContainer = document.getElementById('shop');
+            shopContainer.innerHTML = '';
+            const filtered = filter === 'tous' ? products : products.filter(p => p.category === filter);
+
+            filtered.forEach((product, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div style="height:450px; overflow:hidden;">
+                        <img src="${product.img}" alt="${product.name}" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="product-info">
+                        <h4 class="product-title">${product.name}</h4>
+                        <p class="product-price">${product.price}</p>
+                        <button class="add-to-cart">Ajouter au Panier</button>
+                    </div>
+                `;
+                shopContainer.appendChild(card);
+                setTimeout(() => card.classList.add('visible'), index * 100);
+            });
+        }
+
+        // LOGIQUE DU PROMPT IA
+        document.getElementById('generate-btn').addEventListener('click', function() {
+            const prompt = document.getElementById('ai-prompt').value.toLowerCase();
+            const visualizer = document.getElementById('ai-visualizer');
+            
+            if(!prompt) return;
+
+            this.innerText = "Analyse stylistique...";
+            
+            setTimeout(() => {
+                visualizer.style.display = 'block';
+                this.innerText = "Générer un autre concept";
+                
+                // Analyse basique du texte pour changer les résultats
+                if(prompt.includes("mariage")) document.getElementById('res-coupe').innerText = "Trois-pièces Cérémonial";
+                if(prompt.includes("bogolan")) document.getElementById('res-tissu').innerText = "Bogolan de Ségou Fait Main";
+                if(prompt.includes("bleu")) document.getElementById('res-color').innerText = "Indigo, Azur et Argent";
+                
+                visualizer.scrollIntoView({behavior: 'smooth'});
+            }, 1500);
+        });
+
+        document.getElementById('filters').addEventListener('click', (e) => {
+            if (e.target.classList.contains('filter-btn')) {
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                displayProducts(e.target.getAttribute('data-filter'));
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => displayProducts());
+    </script>
+</body>
+</html>
